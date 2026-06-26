@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Keywords</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --dot-style: #7F77DD;
+    --dot-light: #1D9E75;
+    --dot-camera: #378ADD;
+    --accent-style: rgba(127,119,221,0.12);
+    --accent-light: rgba(29,158,117,0.12);
+    --accent-camera: rgba(55,138,221,0.12);
+    --tag-bg: #1a1a1a;
+    --tag-hover: #242424;
+    --copied-bg: rgba(29,158,117,0.15);
+    --copied-text: #3dcfa0;
+    --copied-border: rgba(29,158,117,0.3);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 2rem 1.5rem 0;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  h1 {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .subtitle {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  .lang-toggle {
+    display: flex;
+    gap: 4px;
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+
+  .lang-btn {
+    padding: 5px 14px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .lang-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .search-wrap {
+    padding: 1.25rem 1.5rem 0;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 14px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input:focus { border-color: var(--border2); }
+  .search-input::placeholder { color: var(--text3); }
+
+  main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 4rem;
+  }
+
+  .section {
+    margin-bottom: 2.5rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+    padding-bottom: 10px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .section-count {
+    font-size: 11px;
+    color: var(--text3);
+    margin-left: auto;
+  }
+
+  .group {
+    margin-bottom: 1.25rem;
+  }
+
+  .group-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 8px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .tag {
+    font-size: 12px;
+    padding: 4px 11px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border);
+    color: var(--text2);
+    background: var(--tag-bg);
+    cursor: pointer;
+    transition: all 0.12s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .tag:hover {
+    background: var(--tag-hover);
+    border-color: var(--border2);
+    color: var(--text);
+  }
+
+  .tag.copied {
+    background: var(--copied-bg);
+    color: var(--copied-text);
+    border-color: var(--copied-border);
+  }
+
+  .tag.hidden { display: none; }
+
+  .group.all-hidden { display: none; }
+  .section.all-hidden { display: none; }
+
+  .hint {
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 1.25rem;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    color: var(--copied-text);
+    opacity: 0;
+    transition: all 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 480px) {
+    header, .search-wrap { padding-left: 1rem; padding-right: 1rem; }
+    main { padding-left: 1rem; padding-right: 1rem; }
+    h1 { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div>
+      <h1>Prompt Keywords</h1>
+      <p class="subtitle">Image generation reference — click to copy</p>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">English</button>
+      <button class="lang-btn" onclick="setLang('ko')">한국어</button>
+    </div>
+  </div>
+</header>
+
+<div class="search-wrap">
+  <input class="search-input" id="search" type="text" placeholder="키워드 검색..." autocomplete="off" oninput="filterTags(this.value)">
+</div>
+
+<main>
+  <p class="hint" id="hint">태그를 클릭하면 클립보드에 복사됩니다</p>
+  <div id="content"></div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const data = {
+  en: [
+    {
+      title: "Style Source",
+      dot: "#7F77DD",
+      groups: [
+        { label: "Film & Photography", tags: ["35mm film","Kodak Portra 400","Fujifilm Pro 400H","Kodak Ektar 100","Ilford HP5","medium format","large format","analog photography","film grain","expired film","lomography","pinhole camera","daguerreotype","wet plate collodion"] },
+        { label: "Cinema Reference", tags: ["cinematic","anamorphic lens flare","film noir","Blade Runner aesthetic","Akira Kurosawa style","Wong Kar-wai style","Roger Deakins cinematography","Wes Anderson symmetry","Terrence Malick lighting","Italian neorealism","French New Wave","Soviet montage","chiaroscuro","Spaghetti Western","Hong Kong action cinema","nouvelle vague"] },
+        { label: "Fine Art", tags: ["oil painting","watercolor","gouache","charcoal drawing","ink wash","engraving","etching","lithograph","woodblock print","fresco","impasto","pointillism","impressionism","expressionism","surrealism","baroque","renaissance","romanticism","pre-raphaelite","art nouveau","art deco"] },
+        { label: "Artist Reference", tags: ["by Caravaggio","by Rembrandt","by Vermeer","by Monet","by Van Gogh","by Klimt","by Egon Schiele","by Francis Bacon","by Edward Hopper","by Andrew Wyeth","by Zdzisław Beksiński","by Simon Stålenhag","by Craig Mullins","by Syd Mead","by Moebius","by James Gurney"] },
+        { label: "Illustration & Design", tags: ["concept art","matte painting","digital painting","pixel art","vector illustration","flat design","isometric illustration","editorial illustration","fashion illustration","storyboard art","children's book illustration","botanical illustration","technical illustration","propaganda poster","risograph print","screen print"] },
+        { label: "3D & Render", tags: ["3D render","CGI","octane render","unreal engine 5","blender render","cinema 4D","V-ray","path tracing","ray tracing","photorealistic render","product visualization","architectural visualization","clay render","wireframe"] },
+        { label: "Animation & Game", tags: ["anime","Studio Ghibli aesthetic","Production I.G style","cel animation","2D animation","3D animation","Pixar style","Disney classic animation","stop motion","game asset","game cinematic","concept art for games","low poly","high poly"] },
+        { label: "Photography Genre", tags: ["street photography","documentary photography","fashion photography","editorial photography","portrait photography","landscape photography","macro photography","aerial photography","underwater photography","astrophotography","long exposure","double exposure","multiple exposure"] }
+      ]
+    },
+    {
+      title: "Lighting",
+      dot: "#1D9E75",
+      groups: [
+        { label: "Natural Light", tags: ["golden hour","blue hour","magic hour","midday sun","overcast","diffused daylight","dappled light","god rays","sunbeam","sunrise","sunset","moonlight","starlight","bioluminescence"] },
+        { label: "Artificial Light", tags: ["neon light","fluorescent light","tungsten light","LED light","candlelight","firelight","lantern light","streetlight","floodlight","spotlight","studio light","ring light","practical light","mixed lighting"] },
+        { label: "Light Direction", tags: ["front lighting","side lighting","backlighting","rim light","top lighting","under lighting","45-degree lighting","split lighting","butterfly lighting","Rembrandt lighting","loop lighting","broad lighting","short lighting"] },
+        { label: "Light Quality", tags: ["hard light","soft light","diffused light","harsh shadow","soft shadow","no shadow","high contrast","low contrast","flat lighting","dramatic lighting","chiaroscuro lighting","volumetric light","light fog","atmospheric haze"] },
+        { label: "Color Temperature", tags: ["warm light","cool light","neutral light","golden warm tones","cold blue tones","orange tint","cyan tint","magenta tint","color gel","bi-color lighting","complementary color lighting"] },
+        { label: "Mood Lighting", tags: ["moody lighting","cinematic lighting","noir lighting","horror lighting","ethereal lighting","romantic lighting","mysterious lighting","sci-fi lighting","dystopian lighting","painterly lighting"] }
+      ]
+    },
+    {
+      title: "Camera",
+      dot: "#378ADD",
+      groups: [
+        { label: "Focal Length", tags: ["14mm","24mm","35mm","50mm","85mm","100mm","135mm","200mm","300mm","400mm","fisheye lens","tilt-shift lens","macro lens","anamorphic lens","telephoto lens","wide angle lens"] },
+        { label: "Aperture / Depth", tags: ["f1.2","f1.4","f1.8","f2.8","f4","f8","f11","f16","shallow depth of field","deep focus","bokeh","extreme bokeh","front focus","back focus","focus breathing","rack focus"] },
+        { label: "Shot Type", tags: ["extreme close-up","close-up","medium close-up","medium shot","medium wide shot","wide shot","extreme wide shot","establishing shot","two shot","over-the-shoulder","insert shot","point of view shot","reaction shot"] },
+        { label: "Camera Angle", tags: ["eye level","low angle","high angle","bird's eye view","worm's eye view","dutch angle","overhead shot","top-down","three-quarter angle","profile shot","frontal","rear angle"] },
+        { label: "Composition", tags: ["rule of thirds","golden ratio","symmetrical composition","asymmetrical composition","leading lines","framing within frame","negative space","centered composition","diagonal composition","layered depth","foreground element","silhouette composition"] },
+        { label: "Camera Movement", tags: ["dolly shot","tracking shot","pan","tilt","crane shot","steadicam","handheld","drone shot","zoom in","zoom out","push in","pull back","orbit","arc shot","whip pan","time-lapse","slow motion","hyperlapse"] },
+        { label: "Technical Settings", tags: ["ISO 100","ISO 400","ISO 1600","ISO 3200","high ISO grain","long exposure","motion blur","frozen motion","1/8000s shutter","bulb mode","RAW look","overexposed","underexposed","high key","low key"] },
+        { label: "Aspect Ratio", tags: ["1:1 square","4:3","3:2","16:9","2.35:1 cinemascope","2.39:1 anamorphic","1.85:1","9:16 vertical","ultra wide"] }
+      ]
+    }
+  ],
+  ko: [
+    {
+      title: "스타일 출처",
+      dot: "#7F77DD",
+      groups: [
+        { label: "필름 & 사진", tags: ["35mm 필름","코닥 포트라 400","후지필름 프로 400H","코닥 에크타 100","일포드 HP5","중형 포맷","대형 포맷","아날로그 사진","필름 그레인","유통기한 만료 필름","로모그래피","핀홀 카메라","다게레오타입","습판 콜로디온"] },
+        { label: "영화 레퍼런스", tags: ["시네마틱","아나모픽 렌즈 플레어","필름 누아르","블레이드 러너 미학","구로사와 아키라 스타일","왕가위 스타일","로저 디킨스 촬영","웨스 앤더슨 대칭","테렌스 말릭 조명","이탈리아 네오리얼리즘","프랑스 누벨바그","소비에트 몽타주","명암 조명","스파게티 웨스턴","홍콩 액션 시네마","누벨 바그"] },
+        { label: "미술 기법", tags: ["유화","수채화","과슈","목탄화","먹 드로잉","판화","에칭","석판화","목판화","프레스코","임파스토","점묘법","인상주의","표현주의","초현실주의","바로크","르네상스","낭만주의","라파엘 전파","아르누보","아르데코"] },
+        { label: "작가 레퍼런스", tags: ["카라바조 스타일","렘브란트 스타일","페르메이르 스타일","모네 스타일","반 고흐 스타일","클림트 스타일","에곤 실레 스타일","프란시스 베이컨 스타일","에드워드 호퍼 스타일","앤드루 와이어스 스타일","베크신스키 스타일","시몬 스탈렌하그 스타일","크레이그 멀린스 스타일","시드 미드 스타일","뫼비우스 스타일","제임스 거니 스타일"] },
+        { label: "일러스트 & 디자인", tags: ["컨셉 아트","매트 페인팅","디지털 페인팅","픽셀 아트","벡터 일러스트","플랫 디자인","아이소메트릭 일러스트","편집 일러스트","패션 일러스트","스토리보드 아트","동화책 일러스트","식물학 일러스트","기술 도해","선전 포스터","리소그래프 프린트","실크스크린"] },
+        { label: "3D & 렌더링", tags: ["3D 렌더","CGI","옥테인 렌더","언리얼 엔진 5","블렌더 렌더","시네마 4D","V-레이","패스 트레이싱","레이 트레이싱","포토리얼리스틱 렌더","제품 시각화","건축 시각화","클레이 렌더","와이어프레임"] },
+        { label: "애니메이션 & 게임", tags: ["애니메이션","지브리 미학","프로덕션 IG 스타일","셀 애니메이션","2D 애니메이션","3D 애니메이션","픽사 스타일","디즈니 클래식 애니메이션","스톱 모션","게임 에셋","게임 시네마틱","게임 컨셉 아트","로우 폴리","하이 폴리"] },
+        { label: "사진 장르", tags: ["스트리트 포토그래피","다큐멘터리 사진","패션 포토그래피","에디토리얼 포토그래피","인물 사진","풍경 사진","접사 사진","항공 사진","수중 사진","천체 사진","장노출","이중 노출","다중 노출"] }
+      ]
+    },
+    {
+      title: "조명 키워드",
+      dot: "#1D9E75",
+      groups: [
+        { label: "자연광", tags: ["골든 아워","블루 아워","매직 아워","한낮의 햇빛","흐린 날","산란광","얼룩진 빛","갓 레이","햇살","일출","일몰","달빛","별빛","생물발광"] },
+        { label: "인공조명", tags: ["네온 조명","형광등","텅스텐 조명","LED 조명","촛불","모닥불","랜턴 빛","가로등","플러드라이트","스포트라이트","스튜디오 조명","링 라이트","프랙티컬 라이트","혼합 조명"] },
+        { label: "빛의 방향", tags: ["전면 조명","측면 조명","역광","림 라이트","위에서 조명","아래에서 조명","45도 조명","스플릿 조명","나비 조명","렘브란트 조명","루프 조명","브로드 조명","쇼트 조명"] },
+        { label: "빛의 질감", tags: ["하드 라이트","소프트 라이트","산란광","강한 그림자","부드러운 그림자","그림자 없음","고대비","저대비","플랫 조명","드라마틱 조명","명암 조명","볼류메트릭 라이트","빛 안개","대기 헤이즈"] },
+        { label: "색 온도", tags: ["따뜻한 빛","차가운 빛","중성광","황금빛 따뜻한 톤","차가운 파란 톤","오렌지 색조","시안 색조","마젠타 색조","컬러 젤","바이컬러 조명","보색 조명"] },
+        { label: "분위기 조명", tags: ["무디한 조명","시네마틱 조명","누아르 조명","공포 조명","에테르적 조명","로맨틱 조명","미스터리한 조명","SF 조명","디스토피아 조명","회화적 조명"] }
+      ]
+    },
+    {
+      title: "카메라 키워드",
+      dot: "#378ADD",
+      groups: [
+        { label: "초점 거리", tags: ["14mm","24mm","35mm","50mm","85mm","100mm","135mm","200mm","300mm","400mm","어안 렌즈","틸트-시프트 렌즈","매크로 렌즈","아나모픽 렌즈","망원 렌즈","광각 렌즈"] },
+        { label: "조리개 / 심도", tags: ["f1.2","f1.4","f1.8","f2.8","f4","f8","f11","f16","얕은 심도","딥 포커스","보케","극단적 보케","전면 초점","후면 초점","포커스 브리딩","랙 포커스"] },
+        { label: "샷 유형", tags: ["익스트림 클로즈업","클로즈업","미디엄 클로즈업","미디엄 샷","미디엄 와이드 샷","와이드 샷","익스트림 와이드 샷","설정 샷","투 샷","어깨 너머 샷","인서트 샷","POV 샷","리액션 샷"] },
+        { label: "카메라 앵글", tags: ["아이 레벨","로우 앵글","하이 앵글","조감도","개구리 시점","더치 앵글","오버헤드 샷","탑다운","쓰리쿼터 앵글","프로필 샷","정면","후방 앵글"] },
+        { label: "구도", tags: ["삼분할 법칙","황금 비율","대칭 구도","비대칭 구도","유도선","프레임 속 프레임","네거티브 스페이스","중앙 구도","대각선 구도","레이어드 심도","전경 요소","실루엣 구도"] },
+        { label: "카메라 무브먼트", tags: ["돌리 샷","트래킹 샷","팬","틸트","크레인 샷","스테디캠","핸드헬드","드론 샷","줌인","줌아웃","푸시인","풀백","오빗","아크 샷","휩 팬","타임랩스","슬로우 모션","하이퍼랩스"] },
+        { label: "기술 설정", tags: ["ISO 100","ISO 400","ISO 1600","ISO 3200","고ISO 그레인","장노출","모션 블러","동결 동작","1/8000s 셔터","벌브 모드","RAW 느낌","과노출","노출 부족","하이 키","로우 키"] },
+        { label: "화면 비율", tags: ["1:1 정방형","4:3","3:2","16:9","2.35:1 시네마스코프","2.39:1 아나모픽","1.85:1","9:16 세로","울트라 와이드"] }
+      ]
+    }
+  ]
+};
+
+let currentLang = 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach((b, i) => {
+    b.classList.toggle('active', (lang === 'en' && i === 0) || (lang === 'ko' && i === 1));
+  });
+  document.getElementById('search').value = '';
+  render();
+}
+
+function showToast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = '복사됨: ' + text;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+function copyTag(el, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    el.classList.add('copied');
+    showToast(text);
+    setTimeout(() => el.classList.remove('copied'), 1200);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    el.classList.add('copied');
+    showToast(text);
+    setTimeout(() => el.classList.remove('copied'), 1200);
+  });
+}
+
+function filterTags(query) {
+  const q = query.trim().toLowerCase();
+  document.querySelectorAll('.section').forEach(section => {
+    let sectionVisible = false;
+    section.querySelectorAll('.group').forEach(group => {
+      let groupVisible = false;
+      group.querySelectorAll('.tag').forEach(tag => {
+        const match = !q || tag.textContent.toLowerCase().includes(q);
+        tag.classList.toggle('hidden', !match);
+        if (match) groupVisible = true;
+      });
+      group.classList.toggle('all-hidden', !groupVisible);
+      if (groupVisible) sectionVisible = true;
+    });
+    section.classList.toggle('all-hidden', !sectionVisible);
+  });
+}
+
+function render() {
+  const sections = data[currentLang];
+  const container = document.getElementById('content');
+  container.innerHTML = sections.map(s => `
+    <div class="section">
+      <div class="section-header">
+        <div class="dot" style="background:${s.dot}"></div>
+        <span class="section-title">${s.title}</span>
+        <span class="section-count">${s.groups.reduce((a, g) => a + g.tags.length, 0)}</span>
+      </div>
+      ${s.groups.map(g => `
+        <div class="group">
+          <div class="group-label">${g.label}</div>
+          <div class="tags">
+            ${g.tags.map(t => `<span class="tag" onclick="copyTag(this,'${t.replace(/'/g, "\\'")}')">${t}</span>`).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+render();
+</script>
+</body>
+</html>
